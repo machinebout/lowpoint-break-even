@@ -1,0 +1,19 @@
+.lb-box { border: 1px solid var(--background-modifier-border); border-radius: 8px; padding: 12px 14px; }
+.lb-big { font-size: 1.5em; font-weight: 600; }
+.lb-num { color: var(--interactive-accent); }
+.lb-bad { color: var(--text-error); }
+.lb-lines { margin: 4px 0 8px; }
+.lb-chart { width: 100%; height: auto; max-height: 210px; display: block; margin: 6px 0 10px; }
+.lb-loss { fill: var(--text-error); opacity: 0.10; }
+.lb-gain { fill: var(--text-success); opacity: 0.10; }
+.lb-zero { stroke: var(--text-muted); stroke-width: 1; }
+.lb-line { stroke: var(--interactive-accent); stroke-width: 3; }
+.lb-dot { fill: var(--interactive-accent); }
+.lb-sales { stroke: var(--text-warning); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.lb-table { width: 100%; border-collapse: collapse; font-size: var(--font-ui-small); }
+.lb-table th, .lb-table td { padding: 3px 8px; text-align: right; border-bottom: 1px solid var(--background-modifier-border); }
+.lb-table th:first-child, .lb-table td:first-child { text-align: left; }
+.lb-base td { font-weight: 600; }
+.lb-neg { color: var(--text-error); }
+.lb-note { color: var(--text-muted); font-size: var(--font-ui-smaller); margin-top: 6px; }
+.lb-errors { color: var(--text-error); font-size: var(--font-ui-smaller); margin-top: 8px; }
