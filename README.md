@@ -57,6 +57,7 @@ Everything is calculated in your vault. The plugin collects nothing, has no tele
 - Months of runway and burn rate: [Lowpoint Runway](https://community.obsidian.md/plugins/lowpoint-runway) (free plugin).
 - Subscription revenue, churn, LTV and CAC payback: [Lowpoint MRR](https://community.obsidian.md/plugins/lowpoint-mrr) (free plugin).
 - What hourly and day rate to charge as a freelancer: [Lowpoint Rate](https://community.obsidian.md/plugins/lowpoint-rate) (free plugin).
+- True cost of a new hire, payback month and cash needed: [Lowpoint Hire](https://community.obsidian.md/plugins/lowpoint-hire) (free plugin).
 - Week by week cash planning: [Lowpoint Cash Flow](https://community.obsidian.md/plugins/lowpoint-cash-flow) (free plugin).
 - Paid, optional: [Lowpoint Pro](https://machinebout.gumroad.com/l/lowpoint-cash-flow-forecast), US$29 one time: an Excel workbook and an offline app with a 13 week forecast and a stress test (late payers, lost customers). The plugin is complete without it.
 
