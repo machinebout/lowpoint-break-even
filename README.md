@@ -42,9 +42,15 @@ scenario | Hire a helper | fixed cost +2600, sales +25%
 
 Break even = fixed costs / (price minus cost per unit), rounded up to whole units. If the cost per unit is higher than the price, the plugin tells you there is no break even point. Lines the plugin cannot read are listed under the result, never silently dropped.
 
-## Privacy
+## Lowpoint Pro (optional, paid)
 
-Everything is calculated in your vault. The plugin makes no network requests, collects nothing, needs no account and is free.
+The calculator is free and complete. [Lowpoint Pro](https://machinebout.gumroad.com/l/lowpoint-pro-obsidian) (US$12, one time) adds two buttons under each block: **Copy as Markdown** (summary and case table, ready to paste into a pricing note, a partner email or a monthly review) and **Export CSV** (saves the case table next to your note for Excel or Google Sheets). It also includes 6 ready money notes for common business types. Without a key the buttons only explain Pro.
+
+To turn Pro on, paste your key in Settings > Lowpoint Break Even and press Verify.
+
+## Privacy and network use
+
+Everything is calculated in your vault. The plugin collects nothing, has no telemetry and needs no account. It makes exactly one kind of network request: when YOU press Verify for a Lowpoint Pro license key, the key and the product id are sent to Gumroad's license API (`https://api.gumroad.com/v2/licenses/verify`) to confirm the purchase. Nothing else is ever sent.
 
 ## Related
 

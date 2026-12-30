@@ -1,7 +1,7 @@
 {
   "id": "lowpoint-break-even",
   "name": "Lowpoint Break Even",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.5.0",
   "description": "Find your break even point from a simple code block: the sales you need to cover your costs, your profit at expected sales, and price or cost what ifs.",
   "author": "Machine Bout",
