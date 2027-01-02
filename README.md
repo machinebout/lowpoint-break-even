@@ -37,14 +37,17 @@ scenario | Hire a helper | fixed cost +2600, sales +25%
 | `fixed cost \| amount \| name` | Costs you pay every period whatever you sell. Use as many lines as you like. |
 | `sales:` | Units you expect to sell per period (optional). Adds profit and margin of safety. |
 | `target profit:` | Optional. Shows the units and sales you need to reach it. |
+| `step:` | Size of each move in What moves your break even, in percent (default 10, 1 to 50). |
 | `unit:` / `period:` / `currency:` | Labels only (defaults: unit, month, none). |
 | `scenario \| name \| changes` | A what if case. `price 55` sets a value, `price +5` or `price -10%` changes it. Works for `price`, `variable cost`, `fixed cost` and `sales`. |
 
 Break even = fixed costs / (price minus cost per unit), rounded up to whole units. If the cost per unit is higher than the price, the plugin tells you there is no break even point. Lines the plugin cannot read are listed under the result, never silently dropped.
 
+**What moves your break even**: under every block the plugin tries each move alone, by `step:` percent (default 10): raising the price, cutting the cost per unit, and cutting each fixed cost line. Free: how far your best single move lowers your break even (and the profit it gives at your sales). Pro: which move it is, the full table of every move, and the table in Copy as Markdown.
+
 ## Lowpoint Pro (optional, paid)
 
-The calculator is free and complete. [Lowpoint Pro](https://machinebout.gumroad.com/l/lowpoint-pro-obsidian) (US$12, one time) adds two buttons under each block: **Copy as Markdown** (summary and case table, ready to paste into a pricing note, a partner email or a monthly review) and **Export CSV** (saves the case table next to your note for Excel or Google Sheets). It also includes 6 ready money notes for common business types. Without a key the buttons only explain Pro.
+The calculator is free and complete. [Lowpoint Pro](https://machinebout.gumroad.com/l/lowpoint-pro-obsidian) (US$12, one time) shows **which move lowers your break even most** (the full What moves your break even table, see above) and adds two buttons under each block: **Copy as Markdown** (summary and case table, ready to paste into a pricing note, a partner email or a monthly review) and **Export CSV** (saves the case table next to your note for Excel or Google Sheets). It also includes 6 ready money notes for common business types. Without a key the buttons only explain Pro.
 
 To turn Pro on, paste your key in Settings > Lowpoint Break Even and press Verify.
 

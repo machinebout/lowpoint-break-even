@@ -16,11 +16,11 @@ function num(v) { if (typeof v === "number") return isFinite(v) ? v : 0; const x
 //   target profit: 3000    (optional)
 //   scenario | Raise price to 59 | price 59, sales -10%
 function parseBlock(src) {
-  const s = { cur: "", unit: "unit", period: "month", price: 0, varAbs: 0, varPct: 0, fixed: [], sales: null, target: 0, scen: [] }, errors = [];
+  const s = { cur: "", unit: "unit", period: "month", price: 0, varAbs: 0, varPct: 0, fixed: [], sales: null, target: 0, scen: [], step: 10 }, errors = [];
   String(src).split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim(), n = i + 1;
     if (!line || line.charAt(0) === "#" || line.indexOf("//") === 0) return;
-    let m = /^(currency|unit|period|price|variable cost|sales|target profit)\s*:\s*(.+)$/i.exec(line);
+    let m = /^(currency|unit|period|price|variable cost|sales|target profit|step)\s*:\s*(.+)$/i.exec(line);
     if (m) {
       const k = m[1].toLowerCase(), v = m[2].trim();
       if (k === "currency") s.cur = v;
@@ -29,6 +29,7 @@ function parseBlock(src) {
       else if (k === "price") s.price = num(v);
       else if (k === "variable cost") { if (/%\s*$/.test(v)) s.varPct += num(v) / 100; else s.varAbs += num(v); }
       else if (k === "sales") s.sales = num(v);
+      else if (k === "step") s.step = Math.min(50, Math.max(1, Math.round(num(v)) || 10));
       else s.target = num(v);
       return;
     }
@@ -79,6 +80,15 @@ function calc(s, changes) {
     r.safety = r.possible && sales > 0 ? (sales - r.beUnits) / sales : null;
   }
   return r;
+}
+
+// What moves your break even: each move alone, by step % (price up, cost per unit down, each fixed cost down). Best (lowest) first.
+function levers(s) {
+  const k = s.step, out = [{ name: "Raise the price by " + k + "%", ch: [{ what: "price", sign: "+", value: k, percent: true }] }];
+  if (s.varAbs > 0) out.push({ name: "Cut the cost per " + s.unit + " by " + k + "%", ch: [{ what: "variable cost", sign: "-", value: k, percent: true }] });
+  s.fixed.forEach((f) => out.push({ name: "Cut " + (f.what || "a fixed cost") + " by " + k + "%", ch: [{ what: "fixed cost", sign: "-", value: f.amount * k / 100, percent: false }] }));
+  const key = (x) => (x.r.possible ? x.r.beUnits : Infinity);
+  return out.map((x) => ({ name: x.name, r: calc(s, x.ch) })).sort((a, b) => key(a) - key(b));
 }
 
 function fmt(n, d) { if (n === null || n === undefined || !isFinite(n)) return "n/a"; const p = Math.pow(10, d || 0), v = Math.round(n * p) / p, a = Math.abs(v).toFixed(d || 0).split("."); return (v < 0 ? "-" : "") + a[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (a[1] ? "." + a[1] : ""); }
@@ -149,7 +159,7 @@ class ProModal extends obsidian.Modal {
   onOpen() {
     const c = this.contentEl;
     c.createEl("h3", { text: "Lowpoint Pro" });
-    c.createEl("p", { text: "Pro adds Copy as Markdown (summary and tables ready to paste into an update, email or review note) and Export CSV (opens in Excel or Google Sheets) under every Lowpoint block, plus 6 ready money notes. One license key, paid once, works in every Lowpoint plugin (Cash Flow, Runway, Break Even, MRR, Rate, Hire)." });
+    c.createEl("p", { text: "Pro shows which move lowers your break even most (price, cost per unit or each fixed cost, one at a time), and adds Copy as Markdown (summary and tables ready to paste into an update, email or review note) and Export CSV (opens in Excel or Google Sheets) under every Lowpoint block, plus 6 ready money notes. One license key, paid once, works in every Lowpoint plugin (Cash Flow, Runway, Break Even, MRR, Rate, Hire)." });
     const a = c.createEl("a", { text: "Get a license key (paid, US$12)", href: PRO_URL });
     a.setAttr("target", "_blank");
     c.createEl("p", { text: "Already have a key? Paste it here. It is checked once with Gumroad's license service; nothing else is sent." });
@@ -239,9 +249,30 @@ function render(src, el, ctx, plugin) {
   });
   const tblHead = ["Case", "Price", "Cost per " + s.unit, "Margin", "Break even " + s.unit + "s", "Break even sales"].concat(s.sales !== null ? ["Profit" + per] : []);
   const tblRows = rows.map((row) => { const q = row[1]; return [row[0], fmt(q.price, 2), fmt(q.varCost, 2), pc(q.cmPct), q.possible ? units(q.beUnits) : "none", q.possible ? fmt(q.beRevenue) : "none"].concat(s.sales !== null ? [fmt(q.profit)] : []); });
+  const lv = r.possible ? levers(s) : [];
+  const lvHead = ["Move (alone, sales unchanged)", "Break even " + s.unit + "s", "Change"].concat(s.sales !== null ? ["Profit" + per] : []);
+  const lvRows = lv.map((x) => [x.name, x.r.possible ? units(x.r.beUnits) : "none", x.r.possible ? "-" + fmt(Math.ceil(r.beUnits - 1e-9) - Math.ceil(x.r.beUnits - 1e-9)) : "n/a"].concat(s.sales !== null ? [fmt(x.r.profit)] : []));
+  if (lv.length && lv[0].r.possible) {
+    const lb = box.createDiv({ cls: "lb-levers" });
+    lb.createEl("strong", { text: "What moves your break even" });
+    let h = "Your best single " + s.step + "% move lowers break even from " + units(r.beUnits) + " to " + units(lv[0].r.beUnits) + " " + s.unit + "s" + per + ".";
+    if (s.sales !== null) h += " At your sales that is " + (lv[0].r.profit >= 0 ? "a profit of " : "a loss of ") + cur + fmt(Math.abs(lv[0].r.profit)) + per + ".";
+    h += " " + lv.length + " moves tried.";
+    lb.createDiv({ cls: "lb-levers-head", text: h });
+    if (plugin && plugin.settings.pro) {
+      const lt = lb.createEl("table", { cls: "lb-table" });
+      const lh = lt.createEl("thead").createEl("tr");
+      lvHead.forEach((x) => lh.createEl("th", { text: x }));
+      const lbody = lt.createEl("tbody");
+      lvRows.forEach((row) => { const tr = lbody.createEl("tr"); row.forEach((v) => tr.createEl("td", { text: v })); });
+    } else if (plugin) {
+      const sb = lb.createEl("button", { text: "See which move and all " + lv.length + " (Pro)" });
+      sb.onclick = () => new ProModal(plugin.app, plugin).open();
+    }
+  }
   proBar(plugin, box, ctx, "break even", () => {
     const big = head.firstChild ? head.firstChild.textContent : "", rest = head.childNodes.length > 1 ? head.childNodes[1].textContent : "";
-    return "**" + big + "**\n\n" + rest + "\n\n" + mdTable(tblHead, tblRows) + "\n";
+    return "**" + big + "**\n\n" + rest + "\n\n" + mdTable(tblHead, tblRows) + "\n" + (lvRows.length ? "\n**What moves your break even** (each move alone, " + s.step + "%)\n\n" + mdTable(lvHead, lvRows) + "\n" : "");
   }, () => csvText(tblHead, rows.map((row) => { const q = row[1]; return [row[0], q.price, Math.round(q.varCost * 100) / 100, Math.round(q.cmPct * 1000) / 10 + "%", q.possible ? Math.ceil(q.beUnits - 1e-9) : "", q.possible ? Math.round(q.beRevenue) : ""].concat(s.sales !== null ? [Math.round(q.profit)] : []); })));
 
   box.createDiv({ cls: "lb-note", text: "Break even = fixed costs / (price - cost per " + s.unit + "), rounded up to whole " + s.unit + "s. Percent variable costs are taken from the price in each case." });
@@ -267,6 +298,8 @@ const TEMPLATE = [
   "fixed cost | 400 | Software",
   "sales: 210",
   "target profit: 2500",
+  "# what moves your break even: size of each move in percent",
+  "step: 10",
   "# what if: scenario | name | changes (price 55 sets, price +5 or price -10% changes)",
   "scenario | Raise price to 55 | price 55, sales -8%",
   "scenario | Cheaper supplier | variable cost -2",
@@ -297,4 +330,4 @@ LowpointBreakEven.prototype.setLicense = async function (key) {
 };
 
 module.exports = LowpointBreakEven;
-module.exports._test = { mdTable: mdTable, csvText: csvText, verifyLicense: verifyLicense, parseBlock: parseBlock, calc: calc, template: () => TEMPLATE };
+module.exports._test = { mdTable: mdTable, csvText: csvText, verifyLicense: verifyLicense, parseBlock: parseBlock, calc: calc, levers: levers, render: render, template: () => TEMPLATE };
